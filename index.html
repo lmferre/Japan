@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Japón 2026">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Japón 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+:root{--bg:#fff;--bg2:#f5f5f3;--bg3:#ebebea;--text:#111;--text2:#666;--text3:#999;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);--radius:10px;--radius-lg:14px;--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15)}}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:var(--bg)}
+.header{background:var(--bg);border-bottom:0.5px solid var(--border);padding:calc(var(--safe-top)+10px) 16px 10px;flex-shrink:0}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:20px;font-weight:600;color:var(--text)}
+.header-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.hbadge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#E6F1FB;color:#185FA5}
+@media(prefers-color-scheme:dark){.hbadge{background:#0C447C;color:#B5D4F4}}
+.city-bar{display:flex;overflow-x:auto;background:var(--bg);border-bottom:0.5px solid var(--border);flex-shrink:0;scrollbar-width:none}
+.city-bar::-webkit-scrollbar{display:none}
+.city-tab{flex-shrink:0;padding:0 14px;height:44px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.city-tab.active{color:var(--text);border-bottom-color:var(--city-color,#185FA5)}
+.city-dot{width:8px;height:8px;border-radius:50%;background:var(--city-color,#185FA5);flex-shrink:0}
+.section-bar{display:flex;background:var(--bg);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.section-tab{flex:1;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.section-tab.active{color:#185FA5;border-bottom-color:#185FA5}
+.filter-panel{background:var(--bg);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.filter-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+.filter-row-label{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.filter-actions{display:flex;gap:8px;align-items:center}
+.active-filters-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FAEEDA;color:#854F0B}
+@media(prefers-color-scheme:dark){.active-filters-badge{background:#633806;color:#FAC775}}
+.btn-sm{font-size:11px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.chevron-btn{background:none;border:none;cursor:pointer;color:var(--text2);display:flex;align-items:center;padding:2px}
+.filter-body{display:none;padding:0 12px 10px;flex-direction:column;gap:10px}
+.filter-body.open{display:flex}
+.filter-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);color:var(--text2);background:var(--bg2);white-space:nowrap}
+.chip.on{border-color:transparent}
+.date-row{display:flex;gap:8px;align-items:center}
+.date-row input[type=date]{flex:1;font-size:12px;padding:6px 8px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text)}
+.date-sep{font-size:11px;color:var(--text3)}
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.list-inner{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.acard{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:11px 13px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.acard:active{border-color:#185FA5;background:var(--bg2)}
+.acard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.acard-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.35;flex:1}
+.sbadge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.acard-meta{display:flex;flex-wrap:wrap;gap:4px}
+.mpill{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2);background:var(--bg2);padding:2px 7px;border-radius:999px}
+.acard-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:0.5px solid var(--border)}
+.acard-date{font-size:10px;color:var(--text3)}
+.qbtns{display:flex;gap:4px}
+.qbtn{font-size:10px;padding:3px 9px;border-radius:999px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.gmaps-btn{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:3px 8px;border-radius:999px;border:0.5px solid rgba(66,133,244,0.35);background:rgba(66,133,244,0.07);color:#4285F4;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.gmaps-btn-lg{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:11px 14px;border-radius:var(--radius);border:0.5px solid rgba(66,133,244,0.4);background:rgba(66,133,244,0.07);color:#4285F4;text-decoration:none;margin-top:4px}
+.empty{text-align:center;padding:48px 20px;color:var(--text2);font-size:13px;line-height:1.6}
+.detail{position:fixed;top:0;left:50%;transform:translateX(-50%) translateX(100vw);width:100%;max-width:430px;height:100%;background:var(--bg);z-index:100;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.detail.open{transform:translateX(-50%)}
+.detail-hdr{padding:calc(var(--safe-top)+14px) 16px 12px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:21px;display:flex;padding:4px;flex-shrink:0}
+.detail-hdr-title{font-size:14px;color:var(--text2)}
+.detail-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.dname{font-size:17px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:14px}
+.drow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.drow:last-child{border:none}
+.drow-icon{font-size:18px;color:var(--text2);flex-shrink:0;margin-top:1px;width:22px;text-align:center}
+.drow-label{font-size:10px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px}
+.drow-val{font-size:13px;color:var(--text)}
+.status-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ssbtn{font-size:11px;padding:4px 10px;border-radius:999px;border:0.5px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2)}
+.ssbtn.sel{font-weight:600}
+.zona-input-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.zona-input{flex:1;font-size:13px;padding:7px 10px;border-radius:var(--radius);border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:inherit}
+.zona-input:focus{outline:none;border-color:#185FA5}
+.zona-save-btn{flex-shrink:0;padding:7px 14px;border-radius:var(--radius);border:none;background:#185FA5;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.zona-chips-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ord-input-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.ord-input{width:80px;font-size:13px;padding:7px 10px;border-radius:var(--radius);border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:inherit;text-align:center}
+.ord-input:focus{outline:none;border-color:#185FA5}
+.ord-save-btn{flex-shrink:0;padding:7px 14px;border-radius:var(--radius);border:none;background:#185FA5;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.map-wrap{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.map-svg-frame{border-radius:var(--radius-lg);overflow:hidden;border:0.5px solid var(--border);height:320px}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.zone-stats{display:flex;gap:8px}
+.zone-box{flex:1;background:var(--bg2);border-radius:var(--radius);padding:10px}
+.zone-box-title{font-size:11px;font-weight:600;margin-bottom:6px}
+.zone-row{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.zone-row-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.zone-row-label{font-size:10px;color:var(--text2);flex:1}
+.zone-row-n{font-size:10px;font-weight:600;color:var(--text)}
+.stats-wrap{padding:10px 12px;display:flex;flex-direction:column;gap:12px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-box{background:var(--bg2);border-radius:var(--radius);padding:12px}
+.stat-box-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.stat-box-num{font-size:22px;font-weight:600;color:var(--text)}
+.sec-title{font-size:12px;font-weight:600;color:var(--text2)}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-label{width:82px;font-size:11px;color:var(--text2);flex-shrink:0}
+.bar-track{flex:1;height:9px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .4s}
+.bar-n{font-size:11px;font-weight:600;color:var(--text);width:20px;text-align:right}
+.tipo-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tipo-chip{display:flex;align-items:center;gap:4px;background:var(--bg2);padding:4px 10px;border-radius:999px;font-size:11px;color:var(--text2)}
+.progress-bar{background:var(--bg2);border-radius:var(--radius);padding:12px}
+.prog-track{display:flex;height:13px;border-radius:999px;overflow:hidden;gap:1px}
+.bottom-pad{height:calc(var(--safe-bot));flex-shrink:0;background:var(--bg)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-row">
+      <div class="header-title">🗾 Japón 2026</div>
+      <span class="hbadge" id="hbadge">— lugares</span>
+    </div>
+    <div class="header-sub" id="header-sub">Seleccioná una ciudad</div>
+  </div>
+  <div class="city-bar" id="city-bar"></div>
+  <div class="section-bar">
+    <div class="section-tab active" id="stab-list" onclick="setSection('list')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Lista
+    </div>
+    <div class="section-tab" id="stab-map" onclick="setSection('map')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Mapa
+    </div>
+    <div class="section-tab" id="stab-stats" onclick="setSection('stats')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Resumen
+    </div>
+  </div>
+  <div class="filter-panel" id="filter-panel"></div>
+  <div class="scroll-area" id="scroll-area"></div>
+  <div class="bottom-pad"></div>
+</div>
+<div class="detail" id="detail-panel">
+  <div class="detail-hdr">
+    <button class="back-btn" onclick="closeDetail()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="detail-hdr-title">Detalle del lugar</span>
+  </div>
+  <div class="detail-scroll" id="detail-body"></div>
+</div>
+<script>
+const CITIES=[
+  {id:'tokyo',    label:'Tokyo',    num:'1',color:'#D85A30'},
+  {id:'kioto',    label:'Kioto',    num:'2',color:'#7F77DD'},
+  {id:'nara',     label:'Nara',     num:'3',color:'#1D9E75'},
+  {id:'osaka',    label:'Osaka',    num:'4',color:'#EF9F27'},
+  {id:'hiroshima',label:'Hiroshima',num:'5',color:'#185FA5'},
+];
+const SC={
+  'Por investigar':{bg:'#F1EFE8',tc:'#5F5E5A',dot:'#888780'},
+  'Investigado':  {bg:'#FAEEDA',tc:'#854F0B',dot:'#EF9F27'},
+  'Planeado':     {bg:'#E6F1FB',tc:'#185FA5',dot:'#378ADD'},
+  'Reservado':    {bg:'#EEEDFE',tc:'#534AB7',dot:'#7F77DD'},
+  'Visitado':     {bg:'#EAF3DE',tc:'#3B6D11',dot:'#639922'},
+  'Opcional':     {bg:'#F1EFE8',tc:'#5F5E5A',dot:'#888780'},
+  'Descartado':   {bg:'#FCEBEB',tc:'#A32D2D',dot:'#E24B4A'},
+};
+const S_ORDER=['Por investigar','Investigado','Planeado','Reservado','Visitado','Opcional','Descartado'];
+const TIPO_IC={'Historia':'🏛','Templo':'⛩','Museo':'🏟','Naturaleza':'🌿','Gastronomía':'🍜','Compras':'🛍','Estación de Tren':'🚅','Mirador':'🔭','Ciudad':'🗺','Aeropuerto':'✈️','Hotel':'🏨','Aventura':'🏔','Vida nocturna':'🌃','Centro Comercial':'🏬','Castillo':'🏯'};
+
+// ═══════════════════════════════════════════════════════════════════
+// DATA — Sincronizado Notion 13/05/2026
+// Ordenado: Ciudad → Fecha → Zona → Ord
+// Tokyo:44  Kioto:29  Nara:11  Osaka:30  Hiroshima:21
+// ═══════════════════════════════════════════════════════════════════
+const RAW=[
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║  TOKYO  (44)                                             ║
+// ╚══════════════════════════════════════════════════════════╝
+// ── 18-May · T-0 · Ginza / llegada ───────────────────────
+{id:'t001',ciudad:'tokyo',lugar:'Aeropuerto Tokio (HND)',              tipo:['Aeropuerto'],      estado:'Planeado',   zona:'T-0',ord:0, fecha:'2026-05-18',lat:35.54767,lng:139.78517,presupuesto:0,   tiempo:''},
+{id:'t002',ciudad:'tokyo',lugar:'(Hotel) Via Inn Higashi-Ginza',       tipo:['Hotel'],           estado:'Planeado',   zona:'T-0',ord:1, fecha:'2026-05-18',lat:null,    lng:null,    presupuesto:0,   tiempo:''},
+{id:'t003',ciudad:'tokyo',lugar:'Barrio Ginza',                        tipo:['Ciudad'],          estado:'Planeado',   zona:'T-0',ord:2, fecha:'2026-05-18',lat:35.67048,lng:139.76556,presupuesto:0,   tiempo:'2h',  enlace:'https://maps.app.goo.gl/yoAtRNSj23e5yBmq6'},
+{id:'t004',ciudad:'tokyo',lugar:'Foro Internacional de Tokio',         tipo:['Ciudad'],          estado:'Planeado',   zona:'T-0',ord:3, fecha:'2026-05-18',lat:35.67675,lng:139.76353,presupuesto:0,   tiempo:'45m'},
+{id:'t005',ciudad:'tokyo',lugar:'TeamLab Borderless (Azabudai Hills)', tipo:['Museo'],           estado:'Planeado',   zona:'T-0',ord:4, fecha:'2026-05-18',lat:35.66094,lng:139.74052,presupuesto:7700,tiempo:'2h'},
+{id:'t006',ciudad:'tokyo',lugar:'Tokyo Tower',                         tipo:['Mirador'],         estado:'Planeado',   zona:'T-0',ord:5, fecha:'2026-05-18',lat:35.65858,lng:139.74542,presupuesto:3500,tiempo:'1h'},
+{id:'t007',ciudad:'tokyo',lugar:'Roppongi Hills Mori Tower',           tipo:['Mirador'],         estado:'Planeado',   zona:'T-0',ord:6, fecha:'2026-05-18',lat:35.66045,lng:139.72923,presupuesto:0,   tiempo:'1h'},
+{id:'t008',ciudad:'tokyo',lugar:'Tokyo Station',                       tipo:['Estación de Tren'],estado:'Planeado',   zona:'T-0',ord:7, fecha:'2026-05-18',lat:35.68220,lng:139.76601,presupuesto:0,   tiempo:'30m'},
+// ── 27-May · T-2 · Asakusa / Skytree / Akihabara ─────────
+{id:'t021',ciudad:'tokyo',lugar:'Sensō-ji',                            tipo:['Templo'],          estado:'Planeado',   zona:'T-2',ord:1, fecha:'2026-05-27',lat:35.71456,lng:139.79672,presupuesto:300, tiempo:'1.5h',enlace:'https://maps.app.goo.gl/4YsLEXcH9MCfsYxHA'},
+{id:'t022',ciudad:'tokyo',lugar:'Nakamise calle comercial',            tipo:['Ciudad'],          estado:'Planeado',   zona:'T-2',ord:2, fecha:'2026-05-27',lat:35.71248,lng:139.79669,presupuesto:0,   tiempo:'30m'},
+{id:'t023',ciudad:'tokyo',lugar:'Tokyo Skytree',                       tipo:['Mirador'],         estado:'Planeado',   zona:'T-2',ord:3, fecha:'2026-05-27',lat:35.71065,lng:139.81311,presupuesto:3500,tiempo:'1.5h'},
+{id:'t024',ciudad:'tokyo',lugar:'Akihabara',                           tipo:['Ciudad'],          estado:'Planeado',   zona:'T-2',ord:4, fecha:'2026-05-27',lat:35.70217,lng:139.77462,presupuesto:0,   tiempo:'1-2h'},
+// ── 28-May · T-7 · Fuji ───────────────────────────────────
+{id:'t071',ciudad:'tokyo',lugar:'Fuji',                                tipo:['Naturaleza'],      estado:'Planeado',   zona:'T-7',ord:1, fecha:'2026-05-28',lat:35.31893,lng:138.64976,presupuesto:0,   tiempo:'12h'},
+// ── 29-May · T-3 · Shibuya / Harajuku / Meiji ────────────
+{id:'t031',ciudad:'tokyo',lugar:'Santuario Meiji',                     tipo:['Templo'],          estado:'Planeado',   zona:'T-3',ord:1, fecha:'2026-05-29',lat:35.67230,lng:139.70210,presupuesto:500, tiempo:'1-2h',enlace:'https://maps.app.goo.gl/MgQc7gq5AEqJ3TqQA'},
+{id:'t032',ciudad:'tokyo',lugar:'Parque Yoyogi',                       tipo:['Naturaleza'],      estado:'Planeado',   zona:'T-3',ord:2, fecha:'2026-05-29',lat:35.67163,lng:139.69519,presupuesto:0,   tiempo:'1h'},
+{id:'t033',ciudad:'tokyo',lugar:'Takeshita Dori street',               tipo:['Ciudad'],          estado:'Planeado',   zona:'T-3',ord:3, fecha:'2026-05-29',lat:35.67112,lng:139.70467,presupuesto:0,   tiempo:'1h'},
+{id:'t034',ciudad:'tokyo',lugar:'Harajuku',                            tipo:['Ciudad'],          estado:'Planeado',   zona:'T-3',ord:4, fecha:'2026-05-29',lat:35.66912,lng:139.70797,presupuesto:0,   tiempo:'1-2h'},
+{id:'t035',ciudad:'tokyo',lugar:'Shibuya Scramble Crossing y Hachiko', tipo:['Ciudad'],          estado:'Planeado',   zona:'T-3',ord:5, fecha:'2026-05-29',lat:35.65920,lng:139.70043,presupuesto:0,   tiempo:'30m'},
+{id:'t036',ciudad:'tokyo',lugar:'Magnet by Shibuya 109',               tipo:['Centro Comercial'],estado:'Planeado',   zona:'T-3',ord:6, fecha:'2026-05-29',lat:35.65987,lng:139.70095,presupuesto:0,   tiempo:'1h'},
+{id:'t037',ciudad:'tokyo',lugar:'SHIBUYA SKY',                         tipo:['Mirador'],         estado:'Planeado',   zona:'T-3',ord:7, fecha:'2026-05-29',lat:35.65839,lng:139.70232,presupuesto:2200,tiempo:'1.5h'},
+// ── 30-May · T-4 · Shinjuku / Yanaka / Yasukuni ──────────
+{id:'t041',ciudad:'tokyo',lugar:'Yanaka',                              tipo:['Ciudad'],          estado:'Planeado',   zona:'T-4',ord:1, fecha:'2026-05-30',lat:35.72429,lng:139.76791,presupuesto:0,   tiempo:'1.5h',enlace:'https://maps.app.goo.gl/7FzDXqk4meo6BC5RA'},
+{id:'t042',ciudad:'tokyo',lugar:'Parque Ueno',                         tipo:['Naturaleza'],      estado:'Planeado',   zona:'T-4',ord:2, fecha:'2026-05-30',lat:35.71410,lng:139.77418,presupuesto:1000,tiempo:'1-2h'},
+{id:'t043',ciudad:'tokyo',lugar:'Parque Chidorigafuchi',               tipo:['Naturaleza'],      estado:'Planeado',   zona:'T-4',ord:3, fecha:'2026-05-30',lat:35.68508,lng:139.73721,presupuesto:0,   tiempo:'1.5h'},
+{id:'t044',ciudad:'tokyo',lugar:'Santuario Yasukuni',                  tipo:['Templo'],          estado:'Planeado',   zona:'T-4',ord:4, fecha:'2026-05-30',lat:35.69430,lng:139.74284,presupuesto:1000,tiempo:'2.5h'},
+{id:'t045',ciudad:'tokyo',lugar:'Shinjuku Gyoen National Garden',      tipo:['Naturaleza'],      estado:'Opcional',   zona:'T-4',ord:5, fecha:'2026-05-30',lat:35.68542,lng:139.71052,presupuesto:500, tiempo:'1.5h'},
+{id:'t046',ciudad:'tokyo',lugar:'Metropolitan Gov. Building',          tipo:['Mirador'],         estado:'Opcional',   zona:'T-4',ord:6, fecha:'2026-05-30',lat:35.68949,lng:139.69171,presupuesto:0,   tiempo:'30m'},
+{id:'t047',ciudad:'tokyo',lugar:'Godzilla Head',                       tipo:['Historia'],        estado:'Planeado',   zona:'T-4',ord:7, fecha:'2026-05-30',lat:35.69400,lng:139.70100,presupuesto:0,   tiempo:'15m'},
+{id:'t048',ciudad:'tokyo',lugar:'Kabukichō',                           tipo:['Ciudad'],          estado:'Planeado',   zona:'T-4',ord:8, fecha:'2026-05-30',lat:35.69594,lng:139.70304,presupuesto:0,   tiempo:'1h'},
+{id:'t049',ciudad:'tokyo',lugar:'Omoide Yokocho',                      tipo:['Ciudad'],          estado:'Planeado',   zona:'T-4',ord:9, fecha:'2026-05-30',lat:35.69084,lng:139.69730,presupuesto:0,   tiempo:'30m'},
+{id:'t050',ciudad:'tokyo',lugar:'Chidorigafuchi Green Way',            tipo:['Naturaleza'],      estado:'Planeado',   zona:'T-4',ord:10,fecha:'2026-05-30',lat:35.69065,lng:139.74063,presupuesto:0,   tiempo:'30m'},
+// ── 31-May · T-5 · Odaiba / Kyu Shiba ───────────────────
+{id:'t051',ciudad:'tokyo',lugar:'Jardines Kyu Shiba Rikyu',            tipo:['Naturaleza'],      estado:'Opcional',   zona:'T-5',ord:1, fecha:'2026-05-31',lat:35.65574,lng:139.75801,presupuesto:150, tiempo:'1h',  enlace:'https://maps.app.goo.gl/wRnm61DAqogVQPg77'},
+{id:'t052',ciudad:'tokyo',lugar:'Shiodome y Shinbashi',                tipo:['Ciudad'],          estado:'Planeado',   zona:'T-5',ord:2, fecha:'2026-05-31',lat:35.65802,lng:139.75155,presupuesto:0,   tiempo:'2h'},
+{id:'t053',ciudad:'tokyo',lugar:'Odaiba',                              tipo:['Ciudad'],          estado:'Planeado',   zona:'T-5',ord:3, fecha:'2026-05-31',lat:35.62680,lng:139.77446,presupuesto:500, tiempo:'2-3h'},
+// ── 01-Jun · T-6 · Palacio / Tsukiji / Yurakucho ─────────
+{id:'t061',ciudad:'tokyo',lugar:'Mercado exterior de Tsukiji',         tipo:['Ciudad'],          estado:'Planeado',   zona:'T-6',ord:1, fecha:'2026-06-01',lat:35.66623,lng:139.76950,presupuesto:0,   tiempo:'1.5h',enlace:'https://maps.app.goo.gl/zwjtSZZoXA46f7Pr6'},
+{id:'t062',ciudad:'tokyo',lugar:'El Palacio Imperial de Tokio (Kōkyo)',tipo:['Historia'],        estado:'Planeado',   zona:'T-6',ord:2, fecha:'2026-06-01',lat:35.68372,lng:139.75360,presupuesto:0,   tiempo:'1.5h'},
+{id:'t063',ciudad:'tokyo',lugar:'Puente Nijubayi',                     tipo:['Historia'],        estado:'Planeado',   zona:'T-6',ord:3, fecha:'2026-06-01',lat:35.68372,lng:139.75360,presupuesto:0,   tiempo:'15m'},
+{id:'t064',ciudad:'tokyo',lugar:'Tokyo Character Street',              tipo:['Ciudad'],          estado:'Planeado',   zona:'T-6',ord:4, fecha:'2026-06-01',lat:35.68220,lng:139.76601,presupuesto:0,   tiempo:'45m'},
+{id:'t065',ciudad:'tokyo',lugar:'Tokyo Ramen Street',                  tipo:['Gastronomía'],     estado:'Planeado',   zona:'T-6',ord:5, fecha:'2026-06-01',lat:35.68220,lng:139.76601,presupuesto:1500,tiempo:'1h'},
+{id:'t066',ciudad:'tokyo',lugar:'Yurakucho',                           tipo:['Ciudad'],          estado:'Planeado',   zona:'T-6',ord:7, fecha:'2026-06-01',lat:35.67425,lng:139.76144,presupuesto:0,   tiempo:'1.5h'},
+// ── sin fecha · T-99 · Descartados ───────────────────────
+{id:'t991',ciudad:'tokyo',lugar:'Tsukiji Station',                     tipo:['Estación de Tren'],estado:'Por investigar',zona:'T-99',ord:1,fecha:null,    lat:35.66550,lng:139.76990,presupuesto:0,  tiempo:''},
+{id:'t992',ciudad:'tokyo',lugar:'teamLab Planet',                      tipo:['Museo'],           estado:'Descartado',  zona:'T-99',ord:2,fecha:null,     lat:35.64925,lng:139.78963,presupuesto:4800,tiempo:'1.5h'},
+{id:'t993',ciudad:'tokyo',lugar:'Monte Takao',                         tipo:['Naturaleza'],      estado:'Descartado',  zona:'T-99',ord:3,fecha:null,     lat:35.63203,lng:139.25782,presupuesto:2000,tiempo:'5h'},
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║  KIOTO  (29)                                             ║
+// ╚══════════════════════════════════════════════════════════╝
+// ── 19-May · K-0 · llegada / Gion / Nishiki ──────────────
+{id:'k001',ciudad:'kioto',lugar:'Llegada desde Tokyo - Kyoto Station', tipo:['Estación de Tren'],estado:'Planeado',   zona:'K-0',ord:0, fecha:'2026-05-19',lat:34.98550,lng:135.75880,presupuesto:0,   tiempo:''},
+{id:'k002',ciudad:'kioto',lugar:'Travelodge Kyoto Shijo Kawaramachi',  tipo:['Hotel'],           estado:'Planeado',   zona:'K-0',ord:1, fecha:'2026-05-19',lat:35.00310,lng:135.76970,presupuesto:0,   tiempo:'',enlace:'https://maps.app.goo.gl/w81rwzuiUbjTGrWg6'},
+{id:'k003',ciudad:'kioto',lugar:'Mercado de Nishiki',                  tipo:['Compras'],         estado:'Planeado',   zona:'K-0',ord:2, fecha:'2026-05-19',lat:35.00502,lng:135.76466,presupuesto:0,   tiempo:'30m'},
+{id:'k004',ciudad:'kioto',lugar:'Castillo de Nijó',                    tipo:['Castillo'],        estado:'Planeado',   zona:'K-0',ord:3, fecha:'2026-05-19',lat:35.01419,lng:135.75095,presupuesto:1300,tiempo:'2h'},
+{id:'k005',ciudad:'kioto',lugar:'Santuario Yasaka-Jinja y torre Minami-romon',tipo:['Templo'],   estado:'Planeado',   zona:'K-0',ord:4, fecha:'2026-05-19',lat:35.00424,lng:135.77764,presupuesto:0,   tiempo:'30m'},
+{id:'k006',ciudad:'kioto',lugar:'Parque Maruyama',                     tipo:['Naturaleza'],      estado:'Planeado',   zona:'K-0',ord:5, fecha:'2026-05-19',lat:35.00307,lng:135.78273,presupuesto:0,   tiempo:'30m'},
+// ── 20-May · K-6 · Nara (excursión desde Kioto) ──────────
+{id:'k061',ciudad:'kioto',lugar:'Paseo a NARA',                        tipo:['Estación de Tren'],estado:'Planeado',   zona:'K-6',ord:1, fecha:'2026-05-20',lat:34.98550,lng:135.75880,presupuesto:0,   tiempo:''},
+// ── 21-May · K-1 · Arashiyama ────────────────────────────
+{id:'k011',ciudad:'kioto',lugar:'Togetsukyō Bridge',                   tipo:['Ciudad'],          estado:'Planeado',   zona:'K-1',ord:1, fecha:'2026-05-21',lat:35.01410,lng:135.67543,presupuesto:0,   tiempo:'10m'},
+{id:'k012',ciudad:'kioto',lugar:'Templo Tenryu-ji',                    tipo:['Templo'],          estado:'Planeado',   zona:'K-1',ord:2, fecha:'2026-05-21',lat:35.01380,lng:135.67342,presupuesto:1300,tiempo:'1h'},
+{id:'k013',ciudad:'kioto',lugar:'Bosque de Bambú de Arashiyama',       tipo:['Naturaleza'],      estado:'Planeado',   zona:'K-1',ord:3, fecha:'2026-05-21',lat:35.01675,lng:135.67065,presupuesto:0,   tiempo:'1.5h'},
+{id:'k014',ciudad:'kioto',lugar:'Torokko Arashiyama Sta.',             tipo:['Estación de Tren'],estado:'Planeado',   zona:'K-1',ord:4, fecha:'2026-05-21',lat:35.01715,lng:135.67025,presupuesto:0,   tiempo:''},
+{id:'k015',ciudad:'kioto',lugar:'Sagano Scenic Railway trolley train', tipo:['Aventura'],        estado:'Planeado',   zona:'K-1',ord:5, fecha:'2026-05-21',lat:35.03895,lng:135.62922,presupuesto:880, tiempo:'25m'},
+{id:'k016',ciudad:'kioto',lugar:'Saga Toriimoto',                      tipo:['Ciudad'],          estado:'Planeado',   zona:'K-1',ord:6, fecha:'2026-05-21',lat:35.02461,lng:135.66729,presupuesto:0,   tiempo:'30m'},
+{id:'k017',ciudad:'kioto',lugar:'Adashino Nenbutsuji Temple',          tipo:['Templo'],          estado:'Planeado',   zona:'K-1',ord:7, fecha:'2026-05-21',lat:35.02800,lng:135.66200,presupuesto:0,   tiempo:''},
+// ── 21-May · K-2 · Ninna / Ryoan / Kinkaku ───────────────
+{id:'k021',ciudad:'kioto',lugar:'Templo Ninna-ji',                     tipo:['Templo'],          estado:'Planeado',   zona:'K-2',ord:1, fecha:'2026-05-21',lat:35.03326,lng:135.71200,presupuesto:800, tiempo:'1h'},
+{id:'k022',ciudad:'kioto',lugar:'Templo Ryoan-ji',                     tipo:['Templo'],          estado:'Planeado',   zona:'K-2',ord:2, fecha:'2026-05-21',lat:35.03333,lng:135.71868,presupuesto:600, tiempo:'1h'},
+{id:'k023',ciudad:'kioto',lugar:'Templo Kinkaku-ji (Pabellón Dorado)', tipo:['Templo'],          estado:'Planeado',   zona:'K-2',ord:3, fecha:'2026-05-21',lat:35.03955,lng:135.72952,presupuesto:500, tiempo:'1h'},
+// ── 22-May · K-3 · Fushimi / Tofuku / Toji-in ────────────
+{id:'k031',ciudad:'kioto',lugar:'Fushimi Inari',                       tipo:['Ciudad'],          estado:'Planeado',   zona:'K-3',ord:1, fecha:'2026-05-22',lat:34.96609,lng:135.77158,presupuesto:0,   tiempo:'2h'},
+{id:'k032',ciudad:'kioto',lugar:'Templo Tofuku-ji',                    tipo:['Templo'],          estado:'Planeado',   zona:'K-3',ord:2, fecha:'2026-05-22',lat:34.97510,lng:135.77501,presupuesto:600, tiempo:'1h'},
+{id:'k033',ciudad:'kioto',lugar:'Templo Toji-in',                      tipo:['Templo'],          estado:'Planeado',   zona:'K-3',ord:3, fecha:'2026-05-22',lat:34.98142,lng:135.74789,presupuesto:500, tiempo:'30m'},
+// ── 22-May · K-4 · Kiyomizu / Sanjusangen / Sannenzaka ───
+{id:'k041',ciudad:'kioto',lugar:'Sanjūsangen-dō',                      tipo:['Templo'],          estado:'Planeado',   zona:'K-4',ord:4, fecha:'2026-05-22',lat:34.98785,lng:135.77177,presupuesto:600, tiempo:'1h'},
+{id:'k042',ciudad:'kioto',lugar:'Kiyomizu-dera',                       tipo:['Templo'],          estado:'Planeado',   zona:'K-4',ord:5, fecha:'2026-05-22',lat:34.99445,lng:135.78422,presupuesto:500, tiempo:'1h'},
+{id:'k043',ciudad:'kioto',lugar:'Sannenzaka',                          tipo:['Ciudad'],          estado:'Planeado',   zona:'K-4',ord:6, fecha:'2026-05-22',lat:34.99445,lng:135.78422,presupuesto:0,   tiempo:'15m'},
+{id:'k044',ciudad:'kioto',lugar:'Ninenzaka',                           tipo:['Ciudad'],          estado:'Planeado',   zona:'K-4',ord:7, fecha:'2026-05-22',lat:34.99884,lng:135.78067,presupuesto:0,   tiempo:'30m'},
+// ── 22-May · K-5 · Nanzen / Eikan / Ginkaku ──────────────
+{id:'k051',ciudad:'kioto',lugar:'Templo Nanzen-ji',                    tipo:['Templo'],          estado:'Planeado',   zona:'K-5',ord:1, fecha:'2026-05-22',lat:35.01195,lng:135.79439,presupuesto:600, tiempo:'1h'},
+{id:'k052',ciudad:'kioto',lugar:'Templo Eikan-do',                     tipo:['Templo'],          estado:'Planeado',   zona:'K-5',ord:2, fecha:'2026-05-22',lat:35.01377,lng:135.79489,presupuesto:600, tiempo:'1h'},
+{id:'k053',ciudad:'kioto',lugar:'Tetsugaku no michi',                  tipo:['Ciudad'],          estado:'Opcional',   zona:'K-5',ord:3, fecha:'2026-05-22',lat:35.04867,lng:135.77855,presupuesto:0,   tiempo:'1h'},
+{id:'k054',ciudad:'kioto',lugar:'Ginkaku-ji',                          tipo:['Templo'],          estado:'Planeado',   zona:'K-5',ord:4, fecha:'2026-05-22',lat:35.02731,lng:135.79737,presupuesto:500, tiempo:'1h'},
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║  NARA  (11)                                              ║
+// ╚══════════════════════════════════════════════════════════╝
+// ── 20-May · N-1 · Centro de Nara ────────────────────────
+{id:'n001',ciudad:'nara',lugar:'Kintetsu-Nara Station',                tipo:['Estación de Tren'],estado:'Planeado',   zona:'N-1',ord:0, fecha:'2026-05-20',lat:34.68379,lng:135.82867,presupuesto:0,   tiempo:'',enlace:'https://maps.app.goo.gl/TAsBuu1AT9Q94qr38'},
+{id:'n002',ciudad:'nara',lugar:'Templo Kofukuji',                      tipo:['Templo'],          estado:'Planeado',   zona:'N-1',ord:1, fecha:'2026-05-20',lat:34.68322,lng:135.83359,presupuesto:700, tiempo:'1h'},
+{id:'n003',ciudad:'nara',lugar:'Yoshikien Garden',                     tipo:['Naturaleza'],      estado:'Planeado',   zona:'N-1',ord:2, fecha:'2026-05-20',lat:34.68555,lng:135.83632,presupuesto:250, tiempo:'30m'},
+{id:'n004',ciudad:'nara',lugar:'Isuien Garden and Neiraku Museum',     tipo:['Naturaleza'],      estado:'Planeado',   zona:'N-1',ord:3, fecha:'2026-05-20',lat:34.68605,lng:135.83713,presupuesto:1200,tiempo:'1h'},
+{id:'n005',ciudad:'nara',lugar:'Tōdai-ji',                             tipo:['Templo'],          estado:'Planeado',   zona:'N-1',ord:4, fecha:'2026-05-20',lat:34.68880,lng:135.83980,presupuesto:1000,tiempo:'1.5h'},
+{id:'n006',ciudad:'nara',lugar:'Todai-ji Hokkedo (Sangatsudo)',        tipo:['Templo'],          estado:'Planeado',   zona:'N-1',ord:5, fecha:'2026-05-20',lat:34.68860,lng:135.83668,presupuesto:600, tiempo:'30m'},
+{id:'n007',ciudad:'nara',lugar:'Nigatsu-do',                           tipo:['Templo'],          estado:'Planeado',   zona:'N-1',ord:6, fecha:'2026-05-20',lat:34.68913,lng:135.84309,presupuesto:0,   tiempo:'15m'},
+{id:'n008',ciudad:'nara',lugar:'Santuario Kasuga Taisha',              tipo:['Templo'],          estado:'Planeado',   zona:'N-1',ord:7, fecha:'2026-05-20',lat:34.68131,lng:135.84658,presupuesto:500, tiempo:'1h'},
+{id:'n009',ciudad:'nara',lugar:'Parque de Nara',                       tipo:['Naturaleza'],      estado:'Planeado',   zona:'N-1',ord:8, fecha:'2026-05-20',lat:34.68470,lng:135.84346,presupuesto:0,   tiempo:'1h'},
+{id:'n010',ciudad:'nara',lugar:'Higashimuki Shopping St',              tipo:['Compras'],         estado:'Planeado',   zona:'N-1',ord:9, fecha:'2026-05-20',lat:34.68432,lng:135.82875,presupuesto:0,   tiempo:'1h'},
+{id:'n011',ciudad:'nara',lugar:'Barrio Naramachi',                     tipo:['Ciudad'],          estado:'Opcional',   zona:'N-2',ord:1, fecha:null,         lat:null,    lng:null,    presupuesto:0,   tiempo:'30m'},
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║  OSAKA  (30)                                             ║
+// ╚══════════════════════════════════════════════════════════╝
+// ── 23-May · O-0 · llegada ───────────────────────────────
+{id:'o001',ciudad:'osaka',lugar:'Osaka Station',                       tipo:['Estación de Tren'],estado:'Planeado',   zona:'O-0',ord:0, fecha:'2026-05-23',lat:34.70240,lng:135.49600,presupuesto:0,   tiempo:''},
+{id:'o002',ciudad:'osaka',lugar:'Chuo Ward (Hotel)',                   tipo:['Hotel'],           estado:'Planeado',   zona:'O-0',ord:1, fecha:'2026-05-23',lat:null,    lng:null,    presupuesto:0,   tiempo:''},
+// ── 24-May · O-1 · Castillo ──────────────────────────────
+{id:'o011',ciudad:'osaka',lugar:'Museo de Historia de Osaka',          tipo:['Museo'],           estado:'Planeado',   zona:'O-1',ord:1, fecha:'2026-05-24',lat:34.68267,lng:135.52049,presupuesto:600, tiempo:'1.5h',enlace:'https://maps.app.goo.gl/qQAZFQZoyo2ppT8G6'},
+{id:'o012',ciudad:'osaka',lugar:'Castillo de Osaka',                   tipo:['Castillo'],        estado:'Planeado',   zona:'O-1',ord:2, fecha:'2026-05-24',lat:34.68650,lng:135.52619,presupuesto:600, tiempo:'1.5h'},
+{id:'o013',ciudad:'osaka',lugar:'Jardín Nishinomaru',                  tipo:['Naturaleza'],      estado:'Planeado',   zona:'O-1',ord:3, fecha:'2026-05-24',lat:34.68646,lng:135.52769,presupuesto:200, tiempo:'45m'},
+// ── 24-May · O-2 · Shinsekai / Harukas ───────────────────
+{id:'o021',ciudad:'osaka',lugar:'Calle comercial Shinsekai Hondori',   tipo:['Ciudad'],          estado:'Planeado',   zona:'O-2',ord:1, fecha:'2026-05-24',lat:34.65177,lng:135.50597,presupuesto:0,   tiempo:'45m',enlace:'https://maps.app.goo.gl/dY7TBDHSwSs1QSLX6'},
+{id:'o022',ciudad:'osaka',lugar:'Torre Tsutenkaku',                    tipo:['Mirador'],         estado:'Planeado',   zona:'O-2',ord:2, fecha:'2026-05-24',lat:34.65244,lng:135.50654,presupuesto:1000,tiempo:'45m'},
+{id:'o023',ciudad:'osaka',lugar:'Templo Shitennoji',                   tipo:['Templo'],          estado:'Planeado',   zona:'O-2',ord:3, fecha:'2026-05-24',lat:34.65426,lng:135.51639,presupuesto:300, tiempo:'1h'},
+{id:'o024',ciudad:'osaka',lugar:'Templo Isshinji',                     tipo:['Templo'],          estado:'Planeado',   zona:'O-2',ord:4, fecha:'2026-05-24',lat:34.65334,lng:135.51076,presupuesto:0,   tiempo:'30m'},
+{id:'o025',ciudad:'osaka',lugar:'Harukas 300 (Observation Deck)',      tipo:['Mirador'],         estado:'Planeado',   zona:'O-2',ord:5, fecha:'2026-05-24',lat:34.64595,lng:135.51397,presupuesto:2000,tiempo:'45m'},
+// ── 25-May · O-3 · Dotonbori / Namba ─────────────────────
+{id:'o031',ciudad:'osaka',lugar:'Kuromon Market',                      tipo:['Gastronomía'],     estado:'Planeado',   zona:'O-3',ord:1, fecha:'2026-05-25',lat:34.66395,lng:135.50736,presupuesto:0,   tiempo:'1.5h',enlace:'https://maps.app.goo.gl/XWenm7uJKUwY5sRw9'},
+{id:'o032',ciudad:'osaka',lugar:'Santuario Yasaka Namba',              tipo:['Templo'],          estado:'Planeado',   zona:'O-3',ord:2, fecha:'2026-05-25',lat:34.66165,lng:135.49649,presupuesto:0,   tiempo:'30m'},
+{id:'o033',ciudad:'osaka',lugar:'America-mura',                        tipo:['Ciudad'],          estado:'Planeado',   zona:'O-3',ord:3, fecha:'2026-05-25',lat:34.67024,lng:135.50067,presupuesto:0,   tiempo:'15m'},
+{id:'o034',ciudad:'osaka',lugar:'Shinsaibashi (barrio)',               tipo:['Ciudad'],          estado:'Planeado',   zona:'O-3',ord:4, fecha:'2026-05-25',lat:34.67024,lng:135.50067,presupuesto:0,   tiempo:'1h'},
+{id:'o035',ciudad:'osaka',lugar:'Umeda Sky Building',                  tipo:['Mirador'],         estado:'Planeado',   zona:'O-3',ord:5, fecha:'2026-05-25',lat:34.70530,lng:135.49054,presupuesto:2000,tiempo:'30m'},
+{id:'o036',ciudad:'osaka',lugar:'Kuchu Teien Observatory (Umeda)',     tipo:['Mirador'],         estado:'Planeado',   zona:'O-3',ord:6, fecha:'2026-05-25',lat:34.70530,lng:135.49054,presupuesto:2000,tiempo:'30m'},
+{id:'o037',ciudad:'osaka',lugar:'Dōtonbori (canal y street)',          tipo:['Ciudad'],          estado:'Planeado',   zona:'O-3',ord:7, fecha:'2026-05-25',lat:34.66861,lng:135.50525,presupuesto:0,   tiempo:'15m'},
+{id:'o038',ciudad:'osaka',lugar:'Kushikatsu Daruma',                   tipo:['Gastronomía'],     estado:'Planeado',   zona:'O-3',ord:8, fecha:'2026-05-25',lat:34.66861,lng:135.50525,presupuesto:300, tiempo:'1h'},
+{id:'o039',ciudad:'osaka',lugar:'Okonomiyaki Mizuno',                  tipo:['Gastronomía'],     estado:'Planeado',   zona:'O-3',ord:9, fecha:'2026-05-25',lat:34.66834,lng:135.50324,presupuesto:3000,tiempo:'1h'},
+{id:'o040',ciudad:'osaka',lugar:'Houzenji Sanpei',                     tipo:['Gastronomía'],     estado:'Planeado',   zona:'O-3',ord:10,fecha:'2026-05-25',lat:34.66825,lng:135.50266,presupuesto:2000,tiempo:'1h'},
+{id:'o041',ciudad:'osaka',lugar:'Hozenji Yokocho',                     tipo:['Ciudad'],          estado:'Planeado',   zona:'O-3',ord:11,fecha:'2026-05-25',lat:34.66784,lng:135.50261,presupuesto:0,   tiempo:'30m'},
+{id:'o042',ciudad:'osaka',lugar:'Hozen-ji Temple',                     tipo:['Templo'],          estado:'Planeado',   zona:'O-3',ord:12,fecha:'2026-05-25',lat:34.66784,lng:135.50261,presupuesto:0,   tiempo:'20m'},
+{id:'o043',ciudad:'osaka',lugar:'Gyukatsu Motomura',                   tipo:['Gastronomía'],     estado:'Planeado',   zona:'O-3',ord:13,fecha:'2026-05-25',lat:34.66608,lng:135.50145,presupuesto:2000,tiempo:'1h'},
+// ── 26-May · O-4 · USJ / Tempozan ────────────────────────
+{id:'o051',ciudad:'osaka',lugar:'Super Nintendo World (USJ)',          tipo:['Aventura'],        estado:'Planeado',   zona:'O-4',ord:1, fecha:'2026-05-26',lat:34.66206,lng:135.43202,presupuesto:0,   tiempo:''},
+{id:'o052',ciudad:'osaka',lugar:'Acuario de Osaka',                    tipo:['Naturaleza'],      estado:'Opcional',   zona:'O-4',ord:2, fecha:'2026-05-26',lat:34.65507,lng:135.42874,presupuesto:3000,tiempo:'2h'},
+{id:'o053',ciudad:'osaka',lugar:'Tempozan Ferris Wheel',               tipo:['Aventura'],        estado:'Opcional',   zona:'O-4',ord:3, fecha:'2026-05-26',lat:34.65507,lng:135.42874,presupuesto:900, tiempo:'30m'},
+// ── sin fecha · O-99 · Descartados ───────────────────────
+{id:'o991',ciudad:'osaka',lugar:'Santuario Sumiyoshi Taisha',          tipo:['Templo'],          estado:'Descartado', zona:'O-99',ord:1,fecha:null,        lat:34.69628,lng:135.43098,presupuesto:0,  tiempo:'45m'},
+{id:'o992',ciudad:'osaka',lugar:'teamLab Botanical Garden Osaka',      tipo:['Naturaleza'],      estado:'Descartado', zona:'O-99',ord:2,fecha:null,        lat:34.61041,lng:135.52266,presupuesto:2000,tiempo:'1.5h'},
+{id:'o993',ciudad:'osaka',lugar:'Nipponbashi Denden Town',             tipo:['Ciudad'],          estado:'Descartado', zona:'O-99',ord:3,fecha:null,        lat:34.65906,lng:135.50589,presupuesto:0,  tiempo:'30m'},
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║  HIROSHIMA  (21)                                         ║
+// ╚══════════════════════════════════════════════════════════╝
+// ── 23-May · H-1 · Centro / Parque de la Paz ─────────────
+{id:'h001',ciudad:'hiroshima',lugar:'Hiroshima Station',               tipo:['Estación de Tren'],estado:'Planeado',   zona:'H-1',ord:0, fecha:'2026-05-23',lat:34.39750,lng:132.47510,presupuesto:0,   tiempo:'',enlace:'https://maps.app.goo.gl/BbYpgp4txuE6R6Ms9'},
+{id:'h002',ciudad:'hiroshima',lugar:'Genbaku Dome-mae (inicio paseo)', tipo:[],                 estado:'Planeado',   zona:'H-1',ord:0, fecha:'2026-05-23',lat:34.39540,lng:132.45350,presupuesto:0,   tiempo:''},
+{id:'h003',ciudad:'hiroshima',lugar:'Monumento de la Paz (A-Bomb Dome)',tipo:['Historia'],       estado:'Planeado',   zona:'H-1',ord:1, fecha:'2026-05-23',lat:34.39547,lng:132.45356,presupuesto:0,   tiempo:'15m'},
+{id:'h004',ciudad:'hiroshima',lugar:'Hiroshima Atomic Bomb Hypocenter',tipo:['Historia'],        estado:'Planeado',   zona:'H-1',ord:2, fecha:'2026-05-23',lat:34.39480,lng:132.45480,presupuesto:0,   tiempo:'5m'},
+{id:'h005',ciudad:'hiroshima',lugar:"Children's Peace Monument",       tipo:['Historia'],        estado:'Planeado',   zona:'H-1',ord:3, fecha:'2026-05-23',lat:34.39196,lng:132.45167,presupuesto:0,   tiempo:'15m'},
+{id:'h006',ciudad:'hiroshima',lugar:'Cenotafio víctimas coreanas',     tipo:['Historia'],        estado:'Planeado',   zona:'H-1',ord:4, fecha:'2026-05-23',lat:34.39196,lng:132.45167,presupuesto:0,   tiempo:'10m'},
+{id:'h007',ciudad:'hiroshima',lugar:'La llama de la Paz',              tipo:['Historia'],        estado:'Planeado',   zona:'H-1',ord:5, fecha:'2026-05-23',lat:34.39196,lng:132.45167,presupuesto:0,   tiempo:'30m'},
+{id:'h008',ciudad:'hiroshima',lugar:'Museo Conmemorativo de la Paz',   tipo:['Historia'],        estado:'Planeado',   zona:'H-1',ord:6, fecha:'2026-05-23',lat:34.39232,lng:132.45215,presupuesto:200, tiempo:'2h'},
+{id:'h009',ciudad:'hiroshima',lugar:'Fukuromachi Elementary School Peace Museum',tipo:['Historia'],estado:'Planeado',zona:'H-1',ord:7, fecha:'2026-05-23',lat:34.39185,lng:132.45844,presupuesto:0,   tiempo:'30m'},
+{id:'h010',ciudad:'hiroshima',lugar:'Okonomimura',                     tipo:['Gastronomía'],     estado:'Planeado',   zona:'H-1',ord:8, fecha:'2026-05-23',lat:34.39136,lng:132.46164,presupuesto:0,   tiempo:''},
+{id:'h011',ciudad:'hiroshima',lugar:'Hon-dori',                        tipo:['Ciudad'],          estado:'Planeado',   zona:'H-1',ord:9, fecha:'2026-05-23',lat:34.39293,lng:132.45974,presupuesto:0,   tiempo:'20m'},
+// ── 23-May · H-2 · Miyajima ──────────────────────────────
+{id:'h021',ciudad:'hiroshima',lugar:'Miyajimaguchi (puerto)',           tipo:['Ciudad'],          estado:'Planeado',   zona:'H-2',ord:1, fecha:'2026-05-23',lat:34.36580,lng:132.32020,presupuesto:0,   tiempo:'30m'},
+{id:'h022',ciudad:'hiroshima',lugar:'Santuario Itsukushima',           tipo:['Templo'],          estado:'Planeado',   zona:'H-2',ord:2, fecha:'2026-05-23',lat:34.29554,lng:132.32005,presupuesto:300, tiempo:'1h'},
+{id:'h023',ciudad:'hiroshima',lugar:'Santuario Toyokuni (Senjokaku)',  tipo:['Templo'],          estado:'Planeado',   zona:'H-2',ord:3, fecha:'2026-05-23',lat:34.29700,lng:132.31960,presupuesto:100, tiempo:'30m'},
+{id:'h024',ciudad:'hiroshima',lugar:'Parque Momijidani',               tipo:['Naturaleza'],      estado:'Planeado',   zona:'H-2',ord:4, fecha:'2026-05-23',lat:34.29230,lng:132.31780,presupuesto:0,   tiempo:'30m'},
+{id:'h025',ciudad:'hiroshima',lugar:'Daishoin',                        tipo:['Templo'],          estado:'Planeado',   zona:'H-2',ord:5, fecha:'2026-05-23',lat:34.27830,lng:132.31620,presupuesto:0,   tiempo:'1h'},
+{id:'h026',ciudad:'hiroshima',lugar:'Calle Comercial Miyajima Omotesando',tipo:['Ciudad'],       estado:'Planeado',   zona:'H-2',ord:6, fecha:'2026-05-23',lat:34.29750,lng:132.32220,presupuesto:0,   tiempo:'45m'},
+// ── sin fecha · H-99 · Descartados / Opcionales ──────────
+{id:'h091',ciudad:'hiroshima',lugar:'Jardín Shukkeien',                tipo:['Naturaleza'],      estado:'Opcional',   zona:'H-99',ord:1,fecha:null,        lat:34.39947,lng:132.46729,presupuesto:260, tiempo:'45m'},
+{id:'h092',ciudad:'hiroshima',lugar:'Parque Memorial de la Paz',       tipo:['Historia'],        estado:'Descartado', zona:'H-99',ord:2,fecha:null,        lat:34.39196,lng:132.45167,presupuesto:200, tiempo:'2h'},
+{id:'h093',ciudad:'hiroshima',lugar:'Monte Misen',                     tipo:['Naturaleza'],      estado:'Descartado', zona:'H-99',ord:3,fecha:null,        lat:34.27076,lng:132.30602,presupuesto:2000,tiempo:'2h'},
+{id:'h094',ciudad:'hiroshima',lugar:'Museo Mazda',                     tipo:['Museo'],           estado:'Descartado', zona:'H-99',ord:4,fecha:null,        lat:34.37874,lng:132.50346,presupuesto:0,   tiempo:''},
+// Tokyo: faltan t025 (Kyu Shiba Rikyu ya esta como t051) — agregar t025 Omotesando y t026 Tsukishima
+{id:'t025',ciudad:'tokyo',lugar:'Omotesando Hills',                    tipo:['Compras'],         estado:'Planeado',   zona:'T-3',ord:8, fecha:'2026-05-29',lat:35.66500,lng:139.71200,presupuesto:0,   tiempo:'1h'},
+{id:'t026',ciudad:'tokyo',lugar:'Tsukishima (monjayaki)',              tipo:['Gastronomía'],     estado:'Planeado',   zona:'T-5',ord:4, fecha:'2026-05-31',lat:35.65700,lng:139.78400,presupuesto:1500,tiempo:'1.5h'},
+// Kioto: falta k055 Daigo-ji descartado
+{id:'k055',ciudad:'kioto',lugar:'Daigo-ji',                            tipo:['Templo'],          estado:'Descartado', zona:'K-99',ord:1,fecha:null,        lat:34.95060,lng:135.82213,presupuesto:1000,tiempo:'2h'},
+// Osaka: falta o044 Hozen-ji separado
+{id:'o044',ciudad:'osaka',lugar:'Hozenji Yokocho (calle)',             tipo:['Ciudad'],          estado:'Planeado',   zona:'O-3',ord:14,fecha:'2026-05-25',lat:34.66784,lng:135.50200,presupuesto:0,   tiempo:'20m'},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// LÓGICA
+// ═══════════════════════════════════════════════════════════════════
+const STORAGE_KEY='japon2026_estados_v1';
+function loadEstados(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return{};}}
+function saveEstados(){try{const m={};data.forEach(a=>{m[a.id]={estado:a.estado,zona:a.zona,ord:a.ord};});localStorage.setItem(STORAGE_KEY,JSON.stringify(m));showToast('✓ Guardado');}catch(e){}}
+function showToast(msg){let t=document.getElementById('_toast');if(!t){t=document.createElement('div');t.id='_toast';t.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+16px);left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;font-size:12px;padding:7px 16px;border-radius:999px;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';},1800);}
+
+const _saved=loadEstados();
+let data=RAW.map(r=>{const s=_saved[r.id];return{...r,estado:s&&s.estado!==undefined?s.estado:(typeof s==='string'?s:r.estado),zona:s&&s.zona!==undefined?s.zona:r.zona,ord:s&&s.ord!==undefined?s.ord:r.ord};});
+let activeCity='tokyo',activeSection='list',filterOpen=false;
+let filters={estados:[],zonas:[],fechaDesde:'',fechaHasta:''};
+
+// Orden de zonas: sigue el patrón Ciudad→Fecha→Zona→Ord (las zonas están nombradas coherentemente)
+const ZONA_BASE_ORDER=['T-0','T-1','T-2','T-3','T-4','T-5','T-6','T-7','K-0','K-1','K-2','K-3','K-4','K-5','K-6','N-1','N-2','O-0','O-1','O-2','O-3','O-4','H-1','H-2'];
+function zonaIdx(z){
+  const i=ZONA_BASE_ORDER.indexOf(z);
+  if(i>=0)return i;
+  // zonas "99" (descartados) van al final
+  if(z&&z.includes('99'))return 9000+z.charCodeAt(0);
+  return 500;
+}
+function sortItems(arr){
+  return [...arr].sort((a,b)=>{
+    // 1. Fecha (null va al final)
+    const fa=a.fecha||'9999',fb=b.fecha||'9999';
+    if(fa!==fb)return fa<fb?-1:1;
+    // 2. Zona
+    const zi=zonaIdx(a.zona)-zonaIdx(b.zona);
+    if(zi!==0)return zi;
+    // 3. Ord
+    return(a.ord??9999)-(b.ord??9999);
+  });
+}
+
+function cityData(){return data.filter(d=>d.ciudad===activeCity);}
+function filtered(){
+  return sortItems(cityData().filter(a=>{
+    if(filters.estados.length&&!filters.estados.includes(a.estado))return false;
+    if(filters.zonas.length&&!filters.zonas.includes(a.zona))return false;
+    if(filters.fechaDesde&&a.fecha&&a.fecha<filters.fechaDesde)return false;
+    if(filters.fechaHasta&&a.fecha&&a.fecha>filters.fechaHasta)return false;
+    if((filters.fechaDesde||filters.fechaHasta)&&!a.fecha)return false;
+    return true;
+  }));
+}
+function activeFiltersCount(){return filters.estados.length+filters.zonas.length+(filters.fechaDesde||filters.fechaHasta?1:0);}
+function cityInfo(){return CITIES.find(c=>c.id===activeCity);}
+function getZones(){
+  const zs=[...new Set(cityData().map(a=>a.zona))];
+  return zs.sort((a,b)=>zonaIdx(a)-zonaIdx(b));
+}
+function fmtDate(d){if(!d)return'—';const p=d.split('-');return`${p[2]}/${p[1]}`;}
+function gmapsUrl(a){if(a.lat&&a.lng)return`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=transit`;return`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lugar)}`;}
+function gmapsSearchUrl(a){if(a.lat&&a.lng)return`https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lng}`;return`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lugar)}`;}
+function getNextStates(cur){const n=[];if(cur==='Planeado'||cur==='Reservado')n.push('Visitado');const i=S_ORDER.indexOf(cur);if(i>=0&&i<S_ORDER.length-1)n.push(S_ORDER[i+1]);return[...new Set(n)].slice(0,2);}
+
+function renderCityBar(){
+  document.getElementById('city-bar').innerHTML=CITIES.map(c=>{
+    const cnt=data.filter(d=>d.ciudad===c.id).length;
+    return`<div class="city-tab${c.id===activeCity?' active':''}" style="--city-color:${c.color}" onclick="setCity('${c.id}')"><div class="city-dot" style="background:${c.color}"></div>${c.label}<span style="font-size:10px;opacity:.55;margin-left:4px">${cnt}</span></div>`;
+  }).join('');
+}
+
+function renderHeader(){
+  const ci=cityInfo();const f=filtered();
+  document.getElementById('hbadge').textContent=f.length+' lugares';
+  document.getElementById('header-sub').textContent=`Tramo ${ci.num} · ${ci.label} · Japón 2026`;
+}
+
+function renderFilterPanel(){
+  const zones=getZones();
+  const allDates=[...new Set(cityData().filter(a=>a.fecha).map(a=>a.fecha))].sort();
+  const ac=activeFiltersCount();const ci=cityInfo();
+  document.getElementById('filter-panel').innerHTML=`
+  <div class="filter-row">
+    <span class="filter-row-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Filtros${ac>0?` <span class="active-filters-badge">${ac}</span>`:''}</span>
+    <div class="filter-actions">${ac>0?`<button class="btn-sm" onclick="clearFilters()">Limpiar</button>`:''}<button class="chevron-btn" onclick="toggleFilter()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform .2s;transform:rotate(${filterOpen?180:0}deg)"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+  </div>
+  <div class="filter-body${filterOpen?' open':''}">
+    <div><div class="filter-label">Estado</div><div class="chips">${S_ORDER.map(s=>{const sc=SC[s],on=filters.estados.includes(s);return`<div class="chip${on?' on':''}" style="${on?`background:${sc.bg};color:${sc.tc};border-color:${sc.tc}`:''}" onclick="toggleF('estado','${s}')">${s}</div>`;}).join('')}</div></div>
+    <div><div class="filter-label">Zona</div><div class="chips">${zones.map(z=>{const on=filters.zonas.includes(z);return`<div class="chip${on?' on':''}" style="${on?`background:${ci.color}22;color:${ci.color};border-color:${ci.color}`:''}" onclick="toggleF('zona','${z}')">${z}</div>`;}).join('')}</div></div>
+    <div><div class="filter-label">Fecha</div><div class="date-row"><input type="date" value="${filters.fechaDesde}" onchange="filters.fechaDesde=this.value;renderAll()"><span class="date-sep">→</span><input type="date" value="${filters.fechaHasta}" onchange="filters.fechaHasta=this.value;renderAll()"></div>${allDates.length?`<div class="chips" style="margin-top:6px">${allDates.map(d=>{const on=filters.fechaDesde===d&&filters.fechaHasta===d;return`<div class="chip${on?' on':''}" style="${on?`background:${ci.color}22;color:${ci.color}`:''}" onclick="setExactDate('${d}')">${fmtDate(d)}</div>`;}).join('')}</div>`:''}</div>
+  </div>`;
+}
+
+function renderList(){
+  const f=filtered();const sa=document.getElementById('scroll-area');const ci=cityInfo();
+  if(!f.length){sa.innerHTML='<div class="empty">Sin resultados</div>';return;}
+  sa.innerHTML='<div class="list-inner">'+f.map(a=>{
+    const sc=SC[a.estado]||SC['Por investigar'];
+    const ic=TIPO_IC[a.tipo&&a.tipo[0]]||'📍';
+    const nexts=getNextStates(a.estado);
+    const ordLbl=a.ord!=null?`<span style="font-size:10px;font-weight:700;color:var(--text3);margin-right:3px">#${a.ord}</span>`:'';
+    return`<div class="acard" onclick="openDetail('${a.id}')">
+      <div class="acard-top"><div class="acard-name">${ordLbl}${ic} ${a.lugar}</div><span class="sbadge" style="background:${sc.bg};color:${sc.tc}">${a.estado}</span></div>
+      <div class="acard-meta">
+        <span class="mpill" style="background:${ci.color}18;color:${ci.color}">${a.zona}</span>
+        ${(a.tipo||[]).map(t=>`<span class="mpill">${TIPO_IC[t]||'🏷'} ${t}</span>`).join('')}
+        ${a.tiempo?`<span class="mpill">⏱ ${a.tiempo}</span>`:''}
+        ${a.presupuesto>0?`<span class="mpill">¥${a.presupuesto.toLocaleString()}</span>`:''}
+      </div>
+      <div class="acard-foot">
+        <span class="acard-date">📅 ${fmtDate(a.fecha)}</span>
+        <div class="qbtns">
+          ${a.lat?`<a class="gmaps-btn" href="${gmapsUrl(a)}" target="_blank" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Llegar</a>`:''}
+          ${nexts.map(s=>`<button class="qbtn" onclick="quickStatus(event,'${a.id}','${s}')">${s}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function renderMap(){
+  const f=filtered();const ci=cityInfo();
+  const MAP={tokyo:{cx:190,cy:160,scale:220,lat0:35.55,lng0:139.65},kioto:{cx:190,cy:160,scale:300,lat0:34.93,lng0:135.66},nara:{cx:190,cy:160,scale:800,lat0:34.60,lng0:135.79},osaka:{cx:190,cy:160,scale:350,lat0:34.59,lng0:135.43},hiroshima:{cx:200,cy:150,scale:300,lat0:34.24,lng0:132.29}};
+  const m=MAP[activeCity];
+  function proj(lat,lng){return{x:m.cx+(lng-m.lng0)*m.scale,y:m.cy-(lat-m.lat0)*m.scale};}
+  let pins='';
+  f.forEach(a=>{if(!a.lat)return;const sc=SC[a.estado];const p=proj(a.lat,a.lng);if(p.x<10||p.x>370||p.y<10||p.y>310)return;pins+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${sc.dot}" stroke="white" stroke-width="1.8" style="cursor:pointer" onclick="openDetail('${a.id}')"><title>${a.lugar}</title></circle>`;});
+  const zones=[...new Set(f.map(a=>a.zona))].sort((a,b)=>zonaIdx(a)-zonaIdx(b));
+  const byZone={};zones.forEach(z=>{byZone[z]=f.filter(a=>a.zona===z);});
+  document.getElementById('scroll-area').innerHTML=`<div class="map-wrap">
+    <div style="font-size:12px;color:var(--text2)">${f.length} lugares · toca un punto para el detalle</div>
+    <div class="map-svg-frame"><svg viewBox="0 0 380 320" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="background:#d4e8f5"><rect width="380" height="320" fill="#d4e8f5"/>${pins}<rect x="8" y="8" width="140" height="16" rx="3" fill="white" fill-opacity=".88"/><circle cx="16" cy="16" r="4" fill="${ci.color}"/><text x="24" y="20.5" font-size="9" fill="${ci.color}" font-family="-apple-system,sans-serif" font-weight="600">${ci.label} · ${f.length}</text></svg></div>
+    <div class="map-legend">${Object.entries(SC).map(([k,v])=>`<div class="leg-item"><div class="leg-dot" style="background:${v.dot}"></div>${k}</div>`).join('')}</div>
+    <div class="zone-stats">${zones.slice(0,4).map(z=>{const list=byZone[z];const byE={};list.forEach(a=>{byE[a.estado]=(byE[a.estado]||0)+1;});return`<div class="zone-box"><div class="zone-box-title" style="color:${ci.color}">${z} <span style="font-weight:400;color:var(--text2)">(${list.length})</span></div>${S_ORDER.filter(s=>byE[s]).map(s=>`<div class="zone-row"><div class="zone-row-dot" style="background:${SC[s].dot}"></div><div class="zone-row-label">${s}</div><div class="zone-row-n">${byE[s]}</div></div>`).join('')}</div>`;}).join('')}</div>
+  </div>`;
+}
+
+function renderStats(){
+  const f=filtered();const sa=document.getElementById('scroll-area');
+  if(!f.length){sa.innerHTML='<div class="empty">Sin datos</div>';return;}
+  const total=f.length,visitados=f.filter(a=>a.estado==='Visitado').length,planeados=f.filter(a=>a.estado==='Planeado'||a.estado==='Reservado').length;
+  const presup=f.reduce((s,a)=>s+(a.presupuesto||0),0);
+  const byE={};f.forEach(a=>{byE[a.estado]=(byE[a.estado]||0)+1;});
+  const byT={};f.forEach(a=>(a.tipo||[]).forEach(t=>{byT[t]=(byT[t]||0)+1;}));
+  sa.innerHTML=`<div class="stats-wrap">
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-box-label">Total</div><div class="stat-box-num">${total}</div></div>
+      <div class="stat-box"><div class="stat-box-label">Visitados</div><div class="stat-box-num" style="color:#3B6D11">${visitados}</div></div>
+      <div class="stat-box"><div class="stat-box-label">Planeados</div><div class="stat-box-num" style="color:#185FA5">${planeados}</div></div>
+      <div class="stat-box"><div class="stat-box-label">Presupuesto</div><div class="stat-box-num" style="font-size:15px">¥${presup.toLocaleString()}</div></div>
+    </div>
+    <div class="sec-title">Por estado</div>
+    ${S_ORDER.filter(s=>byE[s]).map(s=>{const pct=Math.round((byE[s]||0)/total*100);return`<div class="bar-row"><div class="bar-label">${s}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${SC[s].dot}"></div></div><div class="bar-n">${byE[s]}</div></div>`;}).join('')}
+    <div class="sec-title">Por tipo</div>
+    <div class="tipo-chips">${Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="tipo-chip">${TIPO_IC[t]||'🏷'} ${t} <strong style="color:var(--text)">${n}</strong></div>`).join('')}</div>
+    <div class="sec-title">Progreso</div>
+    <div class="progress-bar"><div class="prog-track">${S_ORDER.filter(s=>byE[s]).map(s=>`<div style="width:${Math.round((byE[s]||0)/total*100)}%;min-width:2px;background:${SC[s].dot}"></div>`).join('')}</div><div style="font-size:11px;color:var(--text2);margin-top:6px;text-align:center">${Math.round(visitados/total*100)}% completado</div></div>
+  </div>`;
+}
+
+function openDetail(id){
+  const a=data.find(x=>x.id===id);if(!a)return;
+  const ci=cityInfo();const ic=TIPO_IC[a.tipo&&a.tipo[0]]||'📍';
+  document.getElementById('detail-body').innerHTML=`
+    <div class="dname">${ic} ${a.lugar}</div>
+    <div class="drow"><span class="drow-icon">🗾</span><div><div class="drow-label">Ciudad</div><div class="drow-val">${ci.label}</div></div></div>
+    <div class="drow"><span class="drow-icon">📐</span><div style="width:100%"><div class="drow-label">Zona · Orden</div><div style="color:${ci.color};font-weight:600;margin-bottom:6px">${a.zona}${a.ord!=null?` · #${a.ord}`:''}</div><div class="zona-chips-row">${getZonesForCity().map(z=>{const sel=z===a.zona;return `<button class="ssbtn${sel?' sel':''}" style="${sel?`background:${ci.color}22;color:${ci.color};border-color:${ci.color}`:''}" onclick="changeZona('${a.id}','${z}')">${z}</button>`;}).join('')}</div><div class="zona-input-row"><input class="zona-input" id="zona-custom-input" placeholder="Otra zona (ej: T-3)…" value=""><button class="zona-save-btn" onclick="saveCustomZona('${a.id}')">Guardar</button></div></div></div>
+    <div class="drow"><span class="drow-icon">#️⃣</span><div style="width:100%"><div class="drow-label">Orden (Ord)</div><div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px">${a.ord!=null?a.ord:'—'}</div><div class="ord-input-row"><input class="ord-input" id="ord-custom-input" type="number" min="0" max="999" placeholder="0" value="${a.ord!=null?a.ord:''}"><button class="ord-save-btn" onclick="saveCustomOrd('${a.id}')">Guardar</button><button class="ord-save-btn" style="background:var(--bg3);color:var(--text2)" onclick="changeOrd('${a.id}',null)">Quitar</button></div></div></div>
+    ${(a.tipo||[]).length?`<div class="drow"><span class="drow-icon">${ic}</span><div><div class="drow-label">Tipo</div><div class="drow-val">${a.tipo.join(', ')}</div></div></div>`:''}
+    <div class="drow"><span class="drow-icon">📅</span><div><div class="drow-label">Fecha</div><div class="drow-val">${a.fecha||'—'}</div></div></div>
+    ${a.presupuesto>0?`<div class="drow"><span class="drow-icon">💴</span><div><div class="drow-label">Presupuesto est.</div><div class="drow-val">¥${a.presupuesto.toLocaleString()}</div></div></div>`:''}
+    ${a.tiempo?`<div class="drow"><span class="drow-icon">⏱</span><div><div class="drow-label">Tiempo est.</div><div class="drow-val">${a.tiempo}</div></div></div>`:''}
+    ${a.lat?`<div class="drow"><span class="drow-icon">📍</span><div style="width:100%"><div class="drow-label">Ubicación</div><div style="font-size:10px;font-family:monospace;color:var(--text3);margin-bottom:8px">${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}</div><div style="display:flex;flex-direction:column;gap:6px"><a class="gmaps-btn-lg" href="${gmapsSearchUrl(a)}" target="_blank" onclick="event.stopPropagation()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Ver en Google Maps</a><a class="gmaps-btn-lg" href="${gmapsUrl(a)}" target="_blank" onclick="event.stopPropagation()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Cómo llegar (transporte)</a></div></div></div>`:`<div class="drow"><span class="drow-icon">📍</span><div><div class="drow-label">Ubicación</div><a class="gmaps-btn-lg" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lugar)}" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Buscar en Google Maps</a></div></div>`}
+    <div class="drow"><span class="drow-icon">✅</span><div><div class="drow-label">Cambiar estado</div><div class="status-grid">${S_ORDER.map(s=>{const sc2=SC[s],sel=s===a.estado;return`<button class="ssbtn${sel?' sel':''}" style="${sel?`background:${sc2.bg};color:${sc2.tc};border-color:${sc2.tc}`:''}" onclick="changeStatus('${a.id}','${s}')">${s}</button>`;}).join('')}</div></div></div>`;
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');renderAll();}
+function getZonesForCity(){
+  const prefix=activeCity[0].toUpperCase();
+  return[...new Set(data.filter(d=>d.ciudad===activeCity).map(d=>d.zona))].sort((a,b)=>zonaIdx(a)-zonaIdx(b));
+}
+function changeZona(id,zona){
+  if(!zona||!zona.trim())return;
+  const a=data.find(x=>x.id===id);
+  if(a){a.zona=zona.trim();saveEstados();openDetail(id);}
+}
+function saveCustomZona(id){
+  const inp=document.getElementById('zona-custom-input');
+  if(inp&&inp.value.trim())changeZona(id,inp.value.trim());
+}
+function changeOrd(id,ord){
+  const a=data.find(x=>x.id===id);
+  if(a){a.ord=(ord===null||ord==='')?null:parseInt(ord);saveEstados();openDetail(id);}
+}
+function saveCustomOrd(id){
+  const inp=document.getElementById('ord-custom-input');
+  if(inp)changeOrd(id,inp.value);
+}
+function changeStatus(id,s){const a=data.find(x=>x.id===id);if(a){a.estado=s;saveEstados();openDetail(id);}}
+function quickStatus(e,id,s){e.stopPropagation();const a=data.find(x=>x.id===id);if(a)a.estado=s;saveEstados();renderAll();}
+
+function setCity(id){activeCity=id;filters={estados:[],zonas:[],fechaDesde:'',fechaHasta:''};filterOpen=false;renderAll();}
+function setSection(s){activeSection=s;document.querySelectorAll('.section-tab').forEach(t=>t.classList.remove('active'));document.getElementById('stab-'+s).classList.add('active');renderAll();}
+function toggleFilter(){filterOpen=!filterOpen;renderFilterPanel();}
+function toggleF(type,val){const arr=type==='estado'?filters.estados:filters.zonas;const i=arr.indexOf(val);if(i>=0)arr.splice(i,1);else arr.push(val);renderAll();}
+function setExactDate(d){filters.fechaDesde=d;filters.fechaHasta=d;renderAll();}
+function clearFilters(){filters={estados:[],zonas:[],fechaDesde:'',fechaHasta:''};renderAll();}
+function renderAll(){renderCityBar();renderHeader();renderFilterPanel();if(activeSection==='list')renderList();else if(activeSection==='map')renderMap();else renderStats();}
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+renderAll();
+</script>
+</body>
+</html>
